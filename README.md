@@ -1,3 +1,5 @@
+![Tabsworth](docs/tabsworth.png)
+
 # Tabsworth
 
 *Very good, sir. I've tidied up your inactive tabs.*
