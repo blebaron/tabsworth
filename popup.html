@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 380px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      margin: 0;
+    }
+    
+    h1 {
+      font-size: 16px;
+      margin: 0 0 16px 0;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #16213e;
+      border-radius: 8px;
+    }
+    
+    .toggle-label {
+      font-size: 14px;
+    }
+    
+    .toggle {
+      position: relative;
+      width: 50px;
+      height: 26px;
+    }
+    
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #444;
+      transition: 0.3s;
+      border-radius: 26px;
+    }
+    
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+      background-color: #0078d4;
+    }
+    
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+    
+    .timeout-container {
+      padding: 12px;
+      background: #16213e;
+      border-radius: 8px;
+    }
+    
+    .timeout-label {
+      font-size: 14px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    input[type="number"] {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #333;
+      border-radius: 6px;
+      background: #0f0f23;
+      color: #fff;
+      font-size: 14px;
+    }
+    
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #0078d4;
+    }
+    
+    .unit {
+      color: #888;
+      font-size: 13px;
+    }
+    
+    .status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+    }
+    
+    .status.active {
+      color: #4caf50;
+    }
+    
+    .info {
+      margin-top: 16px;
+      padding: 10px;
+      background: #0f0f23;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #666;
+    }
+    
+    .info p {
+      margin: 4px 0;
+    }
+    
+    /* Debug section styles */
+    .debug-section {
+      margin-top: 16px;
+      border-top: 1px solid #333;
+      padding-top: 16px;
+    }
+    
+    .debug-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    
+    .debug-header h2 {
+      font-size: 11px;
+      margin: 0;
+      color: #555;
+      user-select: none;
+      font-weight: normal;
+    }
+    
+    .debug-header:hover h2 {
+      color: #888;
+    }
+    
+    #debugArrow {
+      font-size: 10px;
+      margin-left: 6px;
+      transition: transform 0.2s;
+    }
+    
+    .debug-section.collapsed #debugArrow {
+      transform: rotate(-90deg);
+    }
+    
+    .debug-section.collapsed .debug-buttons {
+      display: none;
+    }
+    
+    #debugContent {
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    
+    .debug-section.collapsed #debugContent {
+      display: none;
+    }
+    
+    .debug-section.collapsed .debug-header {
+      margin-bottom: 0;
+    }
+    
+    .debug-btn {
+      padding: 6px 12px;
+      background: #333;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    
+    .debug-btn:hover {
+      background: #444;
+    }
+    
+    .debug-btn.primary {
+      background: #0078d4;
+    }
+    
+    .debug-btn.primary:hover {
+      background: #006abc;
+    }
+    
+    .tab-list {
+      max-height: 200px;
+      overflow-y: auto;
+      background: #0f0f23;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    
+    .tab-item {
+      padding: 8px;
+      border-bottom: 1px solid #1a1a2e;
+      font-size: 11px;
+    }
+    
+    .tab-item:last-child {
+      border-bottom: none;
+    }
+    
+    .tab-title {
+      color: #fff;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .tab-meta {
+      color: #666;
+      display: flex;
+      gap: 12px;
+    }
+    
+    .tab-meta .protected {
+      color: #4caf50;
+    }
+    
+    .tab-meta .at-risk {
+      color: #ff9800;
+    }
+    
+    .tab-meta .closing-soon {
+      color: #f44336;
+    }
+    
+    .log-list {
+      max-height: 150px;
+      overflow-y: auto;
+      background: #0f0f23;
+      border-radius: 6px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 10px;
+    }
+    
+    .log-entry {
+      margin-bottom: 4px;
+      color: #888;
+    }
+    
+    .log-entry.error {
+      color: #f44336;
+    }
+    
+    .log-entry .time {
+      color: #666;
+    }
+    
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+      font-size: 11px;
+    }
+    
+    .stat {
+      background: #0f0f23;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+    
+    .stat-value {
+      font-size: 16px;
+      font-weight: bold;
+      color: #0078d4;
+    }
+    
+    .stat-label {
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <h1><img src="icons/icon16.png" alt="" style="width: 16px; height: 16px;"> Tabsworth</h1>
+  
+  <div class="toggle-container">
+    <span class="toggle-label">Auto-close inactive tabs</span>
+    <label class="toggle">
+      <input type="checkbox" id="enableToggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+  
+  <div class="timeout-container">
+    <label class="timeout-label">Close tabs inactive for:</label>
+    <div class="input-group">
+      <input type="number" id="timeoutInput" min="1" max="168" value="24" step="1">
+      <span class="unit">hours</span>
+    </div>
+  </div>
+  
+  <div id="status" class="status">Disabled</div>
+  
+  <div class="info">
+    <p>✓ Pinned tabs are protected</p>
+    <p>✓ Tabs playing audio are protected</p>
+    <p>✓ Active tab is always protected</p>
+  </div>
+  
+  <div class="debug-section">
+    <div class="debug-header" id="debugToggle">
+      <h2>🔧 Debug <span id="debugArrow">▼</span></h2>
+      <div class="debug-buttons">
+        <button id="refreshBtn" class="debug-btn">Refresh</button>
+        <button id="forceCheckBtn" class="debug-btn primary">Force Check</button>
+      </div>
+    </div>
+    
+    <div id="debugContent">
+    
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="tabCount">-</div>
+        <div class="stat-label">Tabs Tracked</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="atRiskCount">-</div>
+        <div class="stat-label">At Risk</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="nextAlarm" style="font-size: 12px;">-</div>
+        <div class="stat-label">Next Check</div>
+      </div>
+    </div>
+    
+    <h3 style="font-size: 12px; margin: 12px 0 8px; color: #888;">Open Tabs</h3>
+    <div id="tabList" class="tab-list">
+      <div class="tab-item">Loading...</div>
+    </div>
+    
+    <h3 style="font-size: 12px; margin: 12px 0 8px; color: #888;">Recent Logs</h3>
+    <div id="logList" class="log-list">
+      <div class="log-entry">Loading...</div>
+    </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
